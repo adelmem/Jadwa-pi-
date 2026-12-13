@@ -1,0 +1,14 @@
+{
+  "name": "pi-feasibility-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pi Network app (Testnet/Staging) for the Arabic feasibility-study tool - single-file server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
