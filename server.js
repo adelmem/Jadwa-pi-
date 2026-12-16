@@ -43,6 +43,9 @@ const CFG = {
   log: process.env.LOG_LEVEL === 'quiet' ? () => {} : console.log,
 };
 
+// Domain-ownership proof for the Pi Developer Portal, served at /validation-key.txt.
+const PORTAL_VALIDATION_KEY = '06a992026b52c17c4412068db8e6cb4dd53b6649c7dee5d29e7554b2f2c2ec9198b2983f17d446181ed1dea7cfb552dab15917011529e433846cc0aa5fefcd06';
+
 const DB_FILE = path.join(CFG.dataDir, 'db.json');
 const isProd = CFG.network === 'production';
 
@@ -445,7 +448,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathOnly === '/validation-key.txt') {
-      const key = CFG.validationKey.trim();
+      const key = PORTAL_VALIDATION_KEY || CFG.validationKey.trim();
       if (!key) {
         logLine('portal', 'validation-key.txt requested but VALIDATION_KEY is not set');
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -470,7 +473,7 @@ loadDb();
 server.listen(CFG.port, () => {
   logLine('start', 'listening on :' + CFG.port, { network: CFG.network, sandbox: !isProd, pricePi: CFG.pricePi, piBase: CFG.piBase, apiKey: CFG.apiKey ? 'set' : 'MISSING' });
   if (!CFG.apiKey) logLine('start', 'WARNING: PI_API_KEY is not set. Approve/complete will fail until you add it.');
-  if (!CFG.validationKey.trim()) logLine('start', 'WARNING: VALIDATION_KEY is not set; /validation-key.txt will 404.');
+  if (!CFG.validationKey.trim() && !PORTAL_VALIDATION_KEY) logLine('start', 'WARNING: VALIDATION_KEY is not set; /validation-key.txt will 404.');
 });
 
 process.on('SIGTERM', () => { writeChain.finally(() => process.exit(0)); });
